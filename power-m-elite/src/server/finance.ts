@@ -2,7 +2,7 @@ import { and, eq, gt, gte, isNull, lte, sql } from "drizzle-orm";
 import type { Tx } from "@/db";
 import { expenseCategories, expenses, financings, investments, invoices, loanInstallments, members, payments, plans, recurringExpenses, subscriptions, suppliers } from "@/db/schema";
 import { addDays, addMonths, diffDays, endOfMonth, startOfMonth, startOfWeek } from "@/lib/dates";
-import type { Activity } from "@/lib/domain";
+import { fullName, type Activity } from "@/lib/domain";
 import { planEnd } from "./subscriptions";
 
 /** Échéancier à mensualité constante. Le dernier mois absorbe l'arrondi. */
@@ -139,7 +139,7 @@ export async function forecast(tx: Tx, today: string, renewalRate: number, horiz
     if (subs.some((o) => o.s.memberId === s.memberId && o.s.service === s.service && o.s.endDate > s.endDate)) continue;
     let at = addDays(s.endDate, 1), w = renewalRate / 100;
     for (let k = 0; at <= end && k < 12; k++) {
-      events.push({ date: at, label: `Renouvellement ${m.firstName} ${m.lastName} (${p.name})`, amount: Math.round(s.price * w), type: "renewal" });
+      events.push({ date: at, label: `Renouvellement ${fullName(m)} (${p.name})`, amount: Math.round(s.price * w), type: "renewal" });
       const next = addDays(planEnd(at, p), 1);
       if (next <= at) break;
       at = next; w *= renewalRate / 100;

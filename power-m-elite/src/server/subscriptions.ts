@@ -3,7 +3,7 @@ import { and, eq, inArray, sql } from "drizzle-orm";
 import type { Tx } from "@/db";
 import { freezes, invoices, members, payments, planCategoryPrices, plans, sessionLedger, subscriptions } from "@/db/schema";
 import { addDays, addMonths, diffDays } from "@/lib/dates";
-import type { Service, SubState } from "@/lib/domain";
+import { fullName, type Service, type SubState } from "@/lib/domain";
 import { UserError } from "./errors";
 import { getSettings, nextNumber } from "./settings";
 
@@ -98,7 +98,7 @@ export async function sellPlan(tx: Tx, input: SaleInput, ctx: { today: string; u
   const activity = plan.service === "coaching" ? (plan.coachingType === "private" ? "private" : "group") : plan.service;
   const [inv] = await tx.insert(invoices).values({
     number: await nextNumber(tx, "invoice", ctx.today),
-    memberId: m.id, subscriptionId: sub.id, activity, label: plan.name, clientName: `${m.firstName} ${m.lastName}`,
+    memberId: m.id, subscriptionId: sub.id, activity, label: plan.name, clientName: fullName(m),
     date: ctx.today, dueDate: input.dueDate && input.dueDate > ctx.today ? input.dueDate : ctx.today,
     amount: price, shareToken: shareToken(), demo: m.demo,
   }).returning();

@@ -3,6 +3,7 @@ import Link from "next/link";
 import { useEffect, useRef, useState, type ButtonHTMLAttributes, type ReactNode } from "react";
 import { AlertTriangle, Loader2, X, type LucideIcon } from "lucide-react";
 import type { Tone } from "@/lib/domain";
+import { fileUrl } from "@/lib/file-url";
 import type { Result } from "@/server/action";
 import { useApp, useRun } from "./app-context";
 
@@ -98,7 +99,7 @@ export function Avatar({ name, photo, categoryId, size = 40 }: { name: string; p
   const color = cat(categoryId).color;
   const style = { width: size, height: size, borderRadius: size > 60 ? 12 : 8 };
   // eslint-disable-next-line @next/next/no-img-element
-  if (photo) return <img src={`/api/files/${photo}`} alt="" loading="lazy" className="shrink-0 object-cover" style={{ ...style, boxShadow: `inset 0 -3px ${color}` }} />;
+  if (photo) return <img src={fileUrl(photo)} alt="" loading="lazy" className="shrink-0 object-cover" style={{ ...style, boxShadow: `inset 0 -3px ${color}` }} />;
   return <span aria-hidden className="wide grid shrink-0 place-items-center font-bold" style={{ ...style, background: color, color: inkOn(color), fontSize: size * 0.34 }}>{name.split(" ").map((x) => x[0]).slice(0, 2).join("").toUpperCase()}</span>;
 }
 export function PageHead({ title, sub, children }: { title: string; sub?: ReactNode; children?: ReactNode }) {

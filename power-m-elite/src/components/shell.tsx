@@ -5,6 +5,8 @@ import { useEffect, useState, type ReactNode } from "react";
 import { Banknote, CalendarDays, CalendarPlus, ChevronRight, House, Inbox, LogOut, Menu, Moon, Plus, ReceiptText, Settings, Snowflake, Sun, UserPlus, UserRound, Users, Wallet, type LucideIcon } from "lucide-react";
 import { logoutAction } from "@/actions/account";
 import { ROLE_LABEL, type Role } from "@/lib/domain";
+import { EMBED } from "@/lib/embed";
+import { fileUrl } from "@/lib/file-url";
 import { useApp } from "./app-context";
 import { CollectForm, ExpenseForm } from "./forms/money";
 import { MemberForm } from "./forms/member";
@@ -43,7 +45,7 @@ export function ThemeButton() {
 export function GymLogo({ className }: { className?: string }) {
   const { cfg } = useApp();
   // eslint-disable-next-line @next/next/no-img-element
-  return cfg.logoFileId ? <img src={`/api/files/${cfg.logoFileId}`} alt={cfg.gymName} className={cx(className, "object-contain")} /> : <Logo className={className} title={cfg.gymName} />;
+  return cfg.logoFileId ? <img src={fileUrl(cfg.logoFileId)} alt={cfg.gymName} className={cx(className, "object-contain")} /> : <Logo className={className} title={cfg.gymName} />;
 }
 
 export function QuickActions({ sheet, setSheet }: { sheet: Quick | "menu" | null; setSheet: (s: Quick | "menu" | null) => void }) {
@@ -82,7 +84,7 @@ export function Shell({ children }: { children: ReactNode }) {
   const path = usePathname();
   const [sheet, setSheet] = useState<Quick | "menu" | null>(null);
   const [more, setMore] = useState(false);
-  const nav = NAV.filter((n) => n.roles.includes(user.role));
+  const nav = NAV.filter((n) => n.roles.includes(user.role) && !(EMBED && (n.href === "/demandes" || n.href === "/compte")));
   const on = (h: string) => (h === "/" ? path === "/" : path.startsWith(h));
   const main = nav.slice(0, 3), rest = nav.slice(3);
   const dot = (h: string) => h === "/demandes" && requests > 0 && <span className="num ms-auto rounded bg-gold px-1.5 text-xs font-bold text-goldink">{requests}</span>;
@@ -96,12 +98,12 @@ export function Shell({ children }: { children: ReactNode }) {
         </nav>
         <div className="space-y-3 border-t border-line p-3">
           <Button variant="primary" icon={Plus} className="w-full" onClick={() => setSheet("menu")}>Ajouter</Button>
-          <div className="flex items-center"><p className="min-w-0 flex-1 ps-1 leading-tight"><b className="block truncate text-sm">{user.name}</b><span className="text-xs text-soft">{ROLE_LABEL[user.role]}</span></p><ThemeButton /><form action={logoutAction}><IconButton type="submit" icon={LogOut} label="Se déconnecter" /></form></div>
+          <div className="flex items-center"><p className="min-w-0 flex-1 ps-1 leading-tight"><b className="block truncate text-sm">{user.name}</b><span className="text-xs text-soft">{ROLE_LABEL[user.role]}</span></p>{!EMBED && <><ThemeButton /><form action={logoutAction}><IconButton type="submit" icon={LogOut} label="Se déconnecter" /></form></>}</div>
         </div>
       </aside>
 
       <header className="slats sticky top-0 z-20 flex h-14 items-center gap-2 border-b border-line bg-surface px-3 pt-[env(safe-area-inset-top)] box-content md:hidden">
-        <Mark className="h-10" /><b className="wide min-w-0 flex-1 truncate">Power M Elite</b><ThemeButton />
+        <Mark className="h-10" /><b className="wide min-w-0 flex-1 truncate">Power M Elite</b>{!EMBED && <ThemeButton />}
       </header>
 
       {demo && <p className="border-b border-line bg-gold px-4 py-1.5 text-center text-sm font-semibold text-goldink">Données de démonstration{user.role === "admin" && <>. <Link href="/parametres?onglet=donnees" className="underline">Les remplacer par vos données</Link></>}</p>}
@@ -115,7 +117,7 @@ export function Shell({ children }: { children: ReactNode }) {
       </nav>
       <Sheet open={more} onClose={() => setMore(false)} title="Menu">
         <ul className="divide-y divide-line">{rest.map((n) => <li key={n.href}><Link href={n.href} className="flex min-h-13 items-center gap-4 font-semibold"><n.icon className="size-5 text-soft" />{t(n.label)}{dot(n.href)}<ChevronRight className={cx("size-4 text-soft rtl:rotate-180", !(n.href === "/demandes" && requests) && "ms-auto")} /></Link></li>)}</ul>
-        <form action={logoutAction} className="mt-4"><Button type="submit" icon={LogOut} className="w-full">Se déconnecter</Button></form>
+        {!EMBED && <form action={logoutAction} className="mt-4"><Button type="submit" icon={LogOut} className="w-full">Se déconnecter</Button></form>}
       </Sheet>
       <QuickActions sheet={sheet} setSheet={setSheet} />
     </div>

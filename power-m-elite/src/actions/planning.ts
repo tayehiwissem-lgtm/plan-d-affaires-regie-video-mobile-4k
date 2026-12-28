@@ -3,7 +3,7 @@ import { and, eq, inArray } from "drizzle-orm";
 import { z } from "zod";
 import { bookingRequests, bookings, members, sessions } from "@/db/schema";
 import { nowMinutesIn } from "@/lib/dates";
-import type { Kind } from "@/lib/domain";
+import { fullName, type Kind } from "@/lib/domain";
 import { action, type Ctx } from "@/server/action";
 import { UserError } from "@/server/errors";
 import { visibleMemberIds } from "@/server/members";
@@ -91,7 +91,7 @@ export const answerRequest = action([...STAFF], z.object({
   if (v.accept) {
     const [m] = await ctx.tx.select().from(members).where(eq(members.id, r.memberId));
     const coachId = ctx.user.role === "admin" ? v.coachId : ctx.user.id;
-    const [row] = await createSessions(ctx.tx, { kind: r.kind, title: `${m.firstName} ${m.lastName}`, date: v.date, startMin: v.startMin, duration: v.duration, coachId, spaceId: v.spaceId, categoryId: m.categoryId, capacity: 1, notes: r.message }, null, { memberIds: [m.id], force: v.force && ctx.user.role === "admin", demo: m.demo });
+    const [row] = await createSessions(ctx.tx, { kind: r.kind, title: fullName(m), date: v.date, startMin: v.startMin, duration: v.duration, coachId, spaceId: v.spaceId, categoryId: m.categoryId, capacity: 1, notes: r.message }, null, { memberIds: [m.id], force: v.force && ctx.user.role === "admin", demo: m.demo });
     sessionId = row.id;
   }
   await ctx.tx.update(bookingRequests).set({ status: v.accept ? "accepted" : "declined", reply: v.reply, sessionId }).where(eq(bookingRequests.id, r.id));

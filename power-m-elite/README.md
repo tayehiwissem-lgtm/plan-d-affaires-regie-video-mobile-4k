@@ -83,6 +83,17 @@ npm run db:generate # après une modification de src/db/schema.ts
 
 `npm run e2e` demande Playwright (`npm i -D playwright && npx playwright install chromium`). Architecture, schéma et formules : [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md).
 
+## Version Claude
+
+La même application tourne aussi dans un artefact Claude, sans serveur : la base s'exécute dans la page et chaque écriture est enregistrée dans le stockage de l'artefact, commun au téléphone et à l'ordinateur.
+
+```
+npm run build:claude   # produit dist-claude/
+npm run e2e:claude     # parcours complet sur une imitation du stockage de Claude
+```
+
+Différences : une seule personne connectée, la direction, sans accès séparés pour les coachs, praticiens et adhérents ; pas de lien public vers les factures ; 100 Mo de données au plus.
+
 ## Limites connues
 
 - L'interface est en français. Les traductions anglaise et arabe sont amorcées dans `src/i18n`, mais désactivées tant qu'elles ne sont pas complètes.

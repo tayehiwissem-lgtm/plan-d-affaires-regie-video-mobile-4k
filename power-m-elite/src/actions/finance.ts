@@ -10,6 +10,7 @@ import { readReceipt } from "@/server/ocr";
 import * as S from "@/server/schemas";
 import { nextNumber } from "@/server/settings";
 import { addPayment, shareToken } from "@/server/subscriptions";
+import { fullName } from "@/lib/domain";
 
 const A = ["admin"] as const;
 const byId = z.object({ id: S.id });
@@ -30,7 +31,7 @@ export const saveIncome = action([...A], z.object({
   if (v.memberId) {
     const [m] = await tx.select().from(members).where(eq(members.id, v.memberId));
     if (!m) throw new UserError("Adhérent introuvable.");
-    v.clientName = `${m.firstName} ${m.lastName}`;
+    v.clientName = fullName(m);
   }
   const [inv] = await tx.insert(invoices).values({ ...v, dueDate: dueDate && dueDate > v.date ? dueDate : v.date, number: await nextNumber(tx, "invoice", v.date), shareToken: shareToken() }).returning();
   if (paid > 0) await addPayment(tx, { invoiceId: inv.id, amount: paid, method, reference, date: v.date }, user.id);
@@ -113,4 +114,4 @@ export const scanReceipt = action([...A], z.object({ fileId: S.id }), async ({ f
   const [f] = await tx.select().from(files).where(eq(files.id, fileId));
   if (!f || f.purpose !== "receipt") throw new UserError("Justificatif introuvable.");
   return readReceipt(f.data, f.mime);
-});
+}, { readOnly: true });

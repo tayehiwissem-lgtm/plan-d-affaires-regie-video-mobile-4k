@@ -1,4 +1,5 @@
 "use client";
+import { fileUrl } from "@/lib/file-url";
 import { useId, useRef, useState, type ReactNode } from "react";
 import { Camera, FileText, Trash2 } from "lucide-react";
 import { fmtTime, parseTime } from "@/lib/dates";
@@ -144,7 +145,7 @@ function FileControl({ f, value, set, busy }: { f: Extract<Field, { type: "file"
           f.onUploaded?.(j.id, set);
         } catch (x) { setErr(x instanceof Error && x.message && !(x instanceof TypeError) ? x.message : "Envoi interrompu. Réessayez."); } finally { setLoad(false); busy(-1); }
       }} />
-      {value && (f.purpose === "photo" || f.purpose === "logo") && <img src={`/api/files/${value}`} alt="" className="size-16 rounded-lg bg-raised object-contain" /> /* eslint-disable-line @next/next/no-img-element */}
+      {value && (f.purpose === "photo" || f.purpose === "logo") && <img src={fileUrl(value)} alt="" className="size-16 rounded-lg bg-raised object-contain" /> /* eslint-disable-line @next/next/no-img-element */}
       {value && f.purpose !== "photo" && f.purpose !== "logo" && <a href={`/api/files/${value}`} target="_blank" rel="noreferrer" className="inline-flex items-center gap-2 font-semibold underline"><FileText className="size-5" />{name || "Voir le fichier"}</a>}
       <Button icon={Camera} pending={load} onClick={() => ref.current?.click()}>{value ? "Remplacer" : f.purpose === "document" ? "Choisir un PDF" : "Ajouter une photo"}</Button>
       {value && <Button variant="ghost" icon={Trash2} onClick={() => { set({ [f.name]: null }); setName(""); }}>Retirer</Button>}

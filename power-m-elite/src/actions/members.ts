@@ -8,6 +8,7 @@ import { UserError } from "@/server/errors";
 import { visibleMemberIds } from "@/server/members";
 import * as S from "@/server/schemas";
 import { freezeSub, resumeSub, sellPlan } from "@/server/subscriptions";
+import { fullName } from "@/lib/domain";
 
 const STAFF = ["admin", "coach"] as const;
 const ALL_STAFF = ["admin", "coach", "practitioner"] as const;
@@ -19,7 +20,7 @@ async function assertMember({ tx, user }: Ctx, id: number) {
 
 const memberSchema = z.object({
   id: S.id.optional(),
-  firstName: S.req("Prénom", 80), lastName: S.req("Nom", 80), phone: S.text(40), email: S.emailOpt, birthDate: S.dateOpt,
+  firstName: S.req("Prénom", 80), lastName: S.text(80), phone: S.text(40), email: S.emailOpt, birthDate: S.dateOpt,
   photoFileId: S.idOpt, categoryId: S.id, coachingType: z.enum(["group", "private", "mixed"]),
   timePrefs: z.array(z.string().max(60)).max(20), timeNote: S.text(200), dayPrefs: z.array(z.number().int().min(1).max(7)).max(7),
   objectives: S.text(2000), medicalNotes: S.text(2000), joinedOn: S.date,
@@ -56,7 +57,7 @@ export const openPortal = action(["admin"], z.object({ memberId: S.id, email: S.
   if (taken && taken.memberId !== memberId) throw new UserError("Cet email est déjà utilisé par un autre compte.");
   const password = tempPassword();
   const passwordHash = await hashPassword(password);
-  const name = `${m.firstName} ${m.lastName}`;
+  const name = fullName(m);
   const [u] = await tx.insert(users).values({ name, email, phone: m.phone, role: "member", memberId, passwordHash, mustChangePassword: true, demo: m.demo })
     .onConflictDoUpdate({ target: users.memberId, set: { email, passwordHash, mustChangePassword: true, active: true } }).returning({ id: users.id });
   await tx.delete(authSessions).where(eq(authSessions.userId, u.id));

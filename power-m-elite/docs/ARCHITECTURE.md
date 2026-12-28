@@ -10,6 +10,7 @@ Next.js (App Router), React, TypeScript, Tailwind CSS, Drizzle et PostgreSQL.
 | `src/actions` | Écritures appelées par l'interface : droits, validation, transaction |
 | `src/app` | Pages et routes |
 | `src/screens`, `src/components` | Interface |
+| `claude` | Version artefact : remplace la base, la connexion, les fichiers et la navigation, le reste du code est commun. `store.ts` décrit le format enregistré |
 | `src/i18n` | Traductions : le texte français sert de clé |
 
 ## Droits

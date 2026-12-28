@@ -1,4 +1,6 @@
 /** Vocabulaire partagé client/serveur. */
+/** Le nom de famille est facultatif : certains adhérents ne sont connus que par un seul nom. */
+export const fullName = (m: { firstName: string; lastName: string }) => `${m.firstName} ${m.lastName}`.trim();
 export type Role = "admin" | "coach" | "practitioner" | "member";
 export type Service = "coaching" | "nutrition" | "kine" | "ice";
 export type Kind = "group" | "private" | "kine" | "ice" | "nutrition";

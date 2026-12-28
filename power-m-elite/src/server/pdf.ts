@@ -6,6 +6,7 @@ import { categories, files } from "@/db/schema";
 import { fmtDate } from "@/lib/dates";
 import { ACTIVITY_LABEL, type Activity } from "@/lib/domain";
 import { formatMoney } from "@/lib/money";
+import { fileBytes } from "./blob";
 import type { FinanceSummary, InvoiceRow } from "./finance";
 import type { Settings } from "./settings";
 
@@ -29,7 +30,8 @@ async function start(tx: Tx, cfg: Settings) {
   };
   const [logo] = cfg.logoFileId ? await tx.select().from(files).where(eq(files.id, cfg.logoFileId)) : [];
   if (logo) {
-    const img = logo.mime === "image/png" ? await doc.embedPng(logo.data) : await doc.embedJpg(logo.data);
+    const data = await fileBytes(logo.data);
+    const img = logo.mime === "image/png" ? await doc.embedPng(data) : await doc.embedJpg(data);
     const k = Math.min(150 / img.width, 80 / img.height);
     page.drawImage(img, { x: 48, y: 794 - img.height * k, width: img.width * k, height: img.height * k });
   } else for (const [d, color] of [[BODY_PATH, STONE], [POWER_PATH, STONE], [M_PATH, INK], [ELITE_PATH, YELLOW]] as const) page.drawSvgPath(d, { x: 46, y: 800, scale: 0.07, color });

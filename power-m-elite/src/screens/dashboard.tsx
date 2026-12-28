@@ -18,7 +18,7 @@ export function Dashboard({ data }: { data: DashboardData }) {
   const { user, today, money, categories, cfg } = useApp();
   const [sel, setSel] = useState<number | null>(null);
   const main = data.sessions.filter((s) => s.kind === "group" || s.kind === "private"), extra = data.sessions.filter((s) => s.kind !== "group" && s.kind !== "private");
-  const live = data.members.filter((m) => m.status !== "expired" && m.status !== "suspended");
+  const live = data.members.filter((m) => !m.suspended && ((m.pack && ["active", "exhausted", "upcoming"].includes(m.pack.state)) || m.options.length > 0));
   const expiring = data.members.filter((m) => m.pack?.state === "active" && m.alerts.some((a) => a.text.startsWith("Expire"))).sort((a, b) => a.pack!.daysLeft - b.pack!.daysLeft);
   const low = data.members.filter((m) => m.pack && (m.pack.state === "active" || m.pack.state === "exhausted") && m.pack.remaining !== null && m.pack.remaining <= cfg.lowSessions).sort((a, b) => a.pack!.remaining! - b.pack!.remaining!);
   const unpaid = data.members.filter((m) => m.payStatus === "overdue").sort((a, b) => b.balance! - a.balance!);

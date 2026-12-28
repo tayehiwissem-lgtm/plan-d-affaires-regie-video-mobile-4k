@@ -4,6 +4,7 @@ import { CalendarClock, FileText, Mail, MessageCircle, Share2, Trash2 } from "lu
 import { cancelInvoice, deletePayment, setDueDate } from "@/actions/finance";
 import { fmtDate } from "@/lib/dates";
 import { ACTIVITY_LABEL } from "@/lib/domain";
+import { EMBED } from "@/lib/embed";
 import type { InvoiceRow } from "@/server/finance";
 import { useApp } from "./app-context";
 import { AutoForm } from "./form";
@@ -43,7 +44,7 @@ function InvoiceDetail({ i }: { i: InvoiceRow }) {
       toast("Lien de la facture copié.");
     } catch (e) { if ((e as Error).name !== "AbortError") toast("Partage impossible sur cet appareil. Ouvrez le PDF pour l'enregistrer.", true); }
   };
-  const msg = () => `Bonjour, voici votre facture ${i.number} (${i.label}, ${money(i.amount)}) : ${location.origin}/r/${i.shareToken}`;
+  const msg = () => `Bonjour, voici votre facture ${i.number} (${i.label}, ${money(i.amount)})${EMBED ? "." : ` : ${location.origin}/r/${i.shareToken}`}`;
   return (
     <div className="space-y-5">
       <div className="flex flex-wrap items-start justify-between gap-3"><div><p className="font-semibold">{i.clientName || "Vente comptoir"}</p><p className="text-soft">{i.label}, {ACTIVITY_LABEL[i.activity]}</p><p className="text-sm text-soft">Émise le {fmtDate(i.date)}{i.rest > 0 && `, échéance le ${fmtDate(i.dueDate)}`}</p></div><Badge tone={st.tone}>{st.label}</Badge></div>
@@ -56,9 +57,9 @@ function InvoiceDetail({ i }: { i: InvoiceRow }) {
       {mode === "due" && <AutoForm initial={{ dueDate: i.dueDate }} submit="Enregistrer l'échéance" done="Échéance modifiée." onDone={() => setMode("")} onSubmit={(v) => setDueDate({ id: i.id, dueDate: v.dueDate })} fields={[{ name: "dueDate", label: "Nouvelle échéance", type: "date", required: true }]} />}
       {!mode && <div className="flex flex-wrap gap-2">
         {i.rest > 0 && <Button variant="primary" onClick={() => setMode("pay")}>Encaisser</Button>}
-        <LinkButton icon={FileText} href={`/api/invoice/${i.id}`}>Ouvrir le PDF</LinkButton><Button icon={Share2} onClick={() => share()}>Partager</Button>
-        {i.phone && <Button icon={MessageCircle} onClick={() => window.open(waLink(i.phone, cfg.phonePrefix, msg()), "_blank", "noopener")}>WhatsApp</Button>}
-        {i.email && <Button icon={Mail} onClick={() => { location.href = `mailto:${i.email}?subject=${encodeURIComponent(`Facture ${i.number}`)}&body=${encodeURIComponent(msg())}`; }}>Email</Button>}
+        <LinkButton icon={FileText} href={`/api/invoice/${i.id}`}>{EMBED ? "Télécharger le PDF" : "Ouvrir le PDF"}</LinkButton>{!EMBED && <Button icon={Share2} onClick={() => share()}>Partager</Button>}
+        {i.phone && (EMBED ? <LinkButton external icon={MessageCircle} href={waLink(i.phone, cfg.phonePrefix, msg())}>WhatsApp</LinkButton> : <Button icon={MessageCircle} onClick={() => window.open(waLink(i.phone, cfg.phonePrefix, msg()), "_blank", "noopener")}>WhatsApp</Button>)}
+        {i.email && !EMBED && <Button icon={Mail} onClick={() => { location.href = `mailto:${i.email}?subject=${encodeURIComponent(`Facture ${i.number}`)}&body=${encodeURIComponent(msg())}`; }}>Email</Button>}
         {i.rest > 0 && <Button icon={CalendarClock} onClick={() => setMode("due")}>Reporter l&apos;échéance</Button>}
         {!i.cancelled && !i.payments.length && <ConfirmButton variant="danger" label="Annuler la facture" message={`La facture ${i.number} ne sera plus due. Son numéro est conservé.`} action={() => cancelInvoice({ id: i.id })} done="Facture annulée." />}
       </div>}

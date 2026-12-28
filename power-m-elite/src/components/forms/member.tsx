@@ -17,7 +17,7 @@ export function MemberForm({ initial, close }: { initial?: Values; close: () => 
       onDone={(d) => { close(); if (!initial?.id) router.push(`/adherents/${(d as { id: number }).id}`); }}
       onSubmit={(v) => saveMember(v as never)}
       fields={[
-        { name: "firstName", label: "Prénom", required: true, half: true }, { name: "lastName", label: "Nom", required: true, half: true },
+        { name: "firstName", label: "Prénom", required: true, half: true }, { name: "lastName", label: "Nom", half: true },
         { name: "phone", label: "Téléphone", type: "tel", half: true, placeholder: `+${cfg.phonePrefix}` }, { name: "birthDate", label: "Date de naissance", type: "date", half: true },
         { name: "categoryId", label: "Catégorie", type: "select", numeric: true, options: cats.map((c) => ({ value: c.id, label: c.name })), half: true },
         { name: "coachingType", label: "Type de coaching", type: "select", options: [{ value: "group", label: "Groupe" }, { value: "private", label: "Privé" }, { value: "mixed", label: "Mixte" }], half: true },

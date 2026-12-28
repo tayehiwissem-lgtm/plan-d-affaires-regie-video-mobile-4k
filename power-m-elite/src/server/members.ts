@@ -1,7 +1,7 @@
 import { and, eq, inArray, sql } from "drizzle-orm";
 import type { Tx } from "@/db";
 import { bookings, invoices, members, payments, sessions, subscriptions } from "@/db/schema";
-import type { MemberStatus, PayStatus, Service } from "@/lib/domain";
+import { fullName, type MemberStatus, type PayStatus, type Service } from "@/lib/domain";
 import type { SessionUser } from "./auth";
 import type { Settings } from "./settings";
 import { currentSub, loadSubs, type SubView } from "./subscriptions";
@@ -84,7 +84,7 @@ export async function loadMembers(tx: Tx, user: SessionUser, cfg: Settings, toda
       : !live(cur) && !(cur?.state === "upcoming") && !extras.some(live) ? "expired"
       : expiring || cur?.state === "exhausted" ? "expiring" : "active";
     return {
-      id: m.id, firstName: m.firstName, lastName: m.lastName, name: `${m.firstName} ${m.lastName}`, phone: m.phone, email: m.email, photo: m.photoFileId,
+      id: m.id, firstName: m.firstName, lastName: m.lastName, name: fullName(m), phone: m.phone, email: m.email, photo: m.photoFileId,
       categoryId: m.categoryId, coachingType: m.coachingType, timePrefs: m.timePrefs, dayPrefs: m.dayPrefs, medical: !!m.medicalNotes, joinedOn: m.joinedOn, suspended: m.suspended,
       status, pack: cur ? lite(cur) : null, options: extras.filter(live).map((s) => s.service), extras: extras.map(lite), lastPresence: last.get(m.id) ?? null, alerts,
       balance: bal ? b?.balance ?? 0 : null, nextDue: b?.nextDue ?? null,

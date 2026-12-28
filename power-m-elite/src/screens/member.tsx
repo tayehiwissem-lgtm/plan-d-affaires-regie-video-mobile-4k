@@ -1,5 +1,6 @@
 "use client";
 import { useRouter } from "next/navigation";
+import { EMBED } from "@/lib/embed";
 import { useState } from "react";
 import { Archive, CalendarPlus, MessageCircle, Pause, Pencil, Phone, Play, Plus, RefreshCw, Settings2, SlidersHorizontal, XCircle } from "lucide-react";
 import { adjustSub, cancelSub, closePortal, editSub, freeze, openPortal, resume, saveNutritionGoal, savePrivateNotes, setMemberFlag } from "@/actions/members";
@@ -70,7 +71,7 @@ function Profile({ d }: { d: MemberDetail }) {
         {d.medicalNotes && <section className="rounded-[10px] border border-warn/50 bg-warn/12 p-4"><h2 className="mb-1">Précautions médicales</h2><p className="whitespace-pre-line">{d.medicalNotes}</p></section>}
         <Panel title="Objectifs sportifs"><p className="whitespace-pre-line">{d.objectives || <span className="text-soft">Non renseignés. Complétez-les avec « Modifier ».</span>}</p></Panel>
         {admin && <Panel title="Notes privées" action={<SheetButton small icon={Pencil} label="Modifier" title="Notes privées">{(close) => <AutoForm submit="Enregistrer" done="Notes enregistrées." onDone={close} initial={{ privateNotes: d.privateNotes }} onSubmit={(v) => savePrivateNotes({ id: m.id, privateNotes: v.privateNotes })} fields={[{ name: "privateNotes", label: "Notes", type: "textarea", rows: 6, help: "Visibles uniquement par la direction." }]} />}</SheetButton>}><p className="whitespace-pre-line">{d.privateNotes || <span className="text-soft">Aucune note. Elles restent visibles par la direction seulement.</span>}</p></Panel>}
-        {admin && <Portal d={d} />}
+        {admin && !EMBED && <Portal d={d} />}
         {admin && <div className="flex flex-wrap gap-2">
           <Button icon={m.suspended ? Play : Pause} onClick={() => run(setMemberFlag({ id: m.id, suspended: !m.suspended }), m.suspended ? "Adhérent réactivé." : "Adhérent suspendu.")}>{m.suspended ? "Réactiver l'adhérent" : "Suspendre l'adhérent"}</Button>
           {d.archived ? <Button icon={Archive} onClick={() => run(setMemberFlag({ id: m.id, archived: false }), "Adhérent restauré.")}>Restaurer la fiche</Button> : <ConfirmButton icon={Archive} label="Archiver la fiche" message={`${m.name} disparaîtra de l'annuaire et du planning. L'historique et les paiements sont conservés.`} action={() => setMemberFlag({ id: m.id, archived: true })} done="Fiche archivée." onDone={() => router.push("/adherents")} />}

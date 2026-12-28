@@ -3,7 +3,7 @@ import { and, asc, between, eq, gte, inArray, lte, ne, sql } from "drizzle-orm";
 import type { Tx } from "@/db";
 import { bookings, members, sessionLedger, sessions, spaces, users } from "@/db/schema";
 import { addDays, fmtLong, fmtTime, weekday } from "@/lib/dates";
-import { HOLDING, kindToService, type BookingStatus, type Kind } from "@/lib/domain";
+import { fullName, HOLDING, kindToService, type BookingStatus, type Kind } from "@/lib/domain";
 import { UserError } from "./errors";
 import { loadSubs, type SubView } from "./subscriptions";
 
@@ -30,9 +30,9 @@ export async function findConflicts(tx: Tx, s: Pick<SessionRow, "date" | "startM
     if (sp && n >= sp.parallel) out.push({ type: "space", message: `${sp.name} est déjà réservé ${at}.` });
   }
   if (opts.memberIds?.length) {
-    const busy = await tx.select({ f: members.firstName, l: members.lastName }).from(bookings).innerJoin(members, eq(members.id, bookings.memberId))
+    const busy = await tx.select({ firstName: members.firstName, lastName: members.lastName }).from(bookings).innerJoin(members, eq(members.id, bookings.memberId))
       .where(and(inArray(bookings.sessionId, sameDay.map((o) => o.id)), inArray(bookings.memberId, opts.memberIds), inArray(bookings.status, HOLDING)));
-    for (const b of busy) out.push({ type: "member", message: `${b.f} ${b.l} est déjà inscrit à une autre séance ${at}.` });
+    for (const b of busy) out.push({ type: "member", message: `${fullName(b)} est déjà inscrit à une autre séance ${at}.` });
   }
   return out;
 }
@@ -202,7 +202,7 @@ export async function loadPlanning(tx: Tx, from: string, to: string, today: stri
     bookings: (by.get(s.id) ?? []).map(({ b, m, sub: subId }) => {
       const own = subs.get(m.id) ?? [];
       const sub = own.find((x) => x.id === subId) ?? pickSub(own, s.kind, s.date);
-      return { id: b.id, memberId: m.id, name: `${m.firstName} ${m.lastName}`, phone: m.phone, photo: m.photoFileId, categoryId: m.categoryId, status: b.status, note: b.note, covered: !!sub, remaining: sub?.remaining ?? null, alert: m.medicalNotes };
+      return { id: b.id, memberId: m.id, name: fullName(m), phone: m.phone, photo: m.photoFileId, categoryId: m.categoryId, status: b.status, note: b.note, covered: !!sub, remaining: sub?.remaining ?? null, alert: m.medicalNotes };
     }),
   }));
 }

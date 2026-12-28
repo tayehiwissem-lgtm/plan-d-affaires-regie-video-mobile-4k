@@ -11,6 +11,7 @@ import { visibleMemberIds } from "./members";
 import { ocrEnabled } from "./ocr";
 import { requestKinds } from "./requests";
 import type { Settings } from "./settings";
+import { fullName } from "@/lib/domain";
 
 /** Données de référence des formulaires, réduites à ce que le profil a le droit de voir. */
 export async function loadLookups(db: DB, user: SessionUser, cfg: Settings, locale: Locale): Promise<Lookups> {
@@ -25,7 +26,7 @@ export async function loadLookups(db: DB, user: SessionUser, cfg: Settings, loca
     cfg: { gymName: cfg.gymName, logoFileId: cfg.logoFileId, currencySymbol: cfg.currencySymbol, currencyDecimals: cfg.currencyDecimals, phonePrefix: cfg.phonePrefix, timeRanges: cfg.timeRanges, paymentMethods: cfg.paymentMethods, iceDurations: cfg.iceDurations, dayStart: cfg.dayStart, dayEnd: cfg.dayEnd, lowSessions: cfg.lowSessions },
     today: todayIn(cfg.timezone), locale, demo: await hasDemo(db), ocr: admin && ocrEnabled(), requests: n,
     categories: (await db.select().from(t.categories).orderBy(t.categories.position, t.categories.id)).map(({ id, name, color, archived }) => ({ id, name, color, archived })),
-    members: members.map((m) => ({ id: m.id, name: `${m.firstName} ${m.lastName}`, categoryId: m.categoryId, phone: m.phone })),
+    members: members.map((m) => ({ id: m.id, name: fullName(m), categoryId: m.categoryId, phone: m.phone })),
     staff: user.role === "member" ? [] : (await db.select().from(t.users).where(and(eq(t.users.active, true), inArray(t.users.role, ["admin", "coach", "practitioner"]))).orderBy(t.users.name)).map(({ id, name, role, specialty }) => ({ id, name, role, specialty })),
     spaces: (await db.select().from(t.spaces).where(eq(t.spaces.archived, false)).orderBy(t.spaces.id)).map(({ id, name, kind, capacity }) => ({ id, name, kind, capacity })),
     plans: admin ? (await db.select().from(t.plans).where(eq(t.plans.active, true)).orderBy(t.plans.position)).map((p) => ({ id: p.id, name: p.name, service: p.service, coachingType: p.coachingType, price: p.price, sessions: p.sessions, durationMonths: p.durationMonths, durationDays: p.durationDays, categoryPrices: Object.fromEntries(prices.filter((x) => x.planId === p.id).map((x) => [x.categoryId, x.price])) })) : [],

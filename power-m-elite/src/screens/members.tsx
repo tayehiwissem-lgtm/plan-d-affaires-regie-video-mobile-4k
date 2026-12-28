@@ -26,7 +26,7 @@ export function MembersScreen({ rows, initial }: { rows: MemberRow[]; initial: P
   const [desc, setDesc] = useState(false);
   const [view, setView] = useState<"table" | "cards">("table");
   const [open, setOpen] = useState(false);
-  useEffect(() => { const v = localStorage.getItem("vue-adherents"); if (v === "cards") setView(v); }, []);
+  useEffect(() => { try { if (localStorage.getItem("vue-adherents") === "cards") setView("cards"); } catch { /* préférence facultative */ } }, []);
   const toggle = (k: keyof Filters, v: string | number) => setF((o) => ({ ...o, [k]: (o[k] as unknown[]).includes(v) ? (o[k] as unknown[]).filter((x) => x !== v) : [...o[k], v] }));
   const count = Object.values(f).reduce((s, l) => s + l.length, 0);
   const packs = useMemo(() => [...new Set(rows.map((r) => r.pack && r.pack.state !== "expired" ? r.pack.name : null).filter((x): x is string => !!x))].sort(), [rows]);
@@ -36,10 +36,10 @@ export function MembersScreen({ rows, initial }: { rows: MemberRow[]; initial: P
     const out = rows.filter((m) => w.every((x) => fold(m.name + " " + m.email).includes(x) || m.phone.replace(/\s/g, "").includes(x)) && any(f.cats, [m.categoryId]) && any(f.ranges, m.timePrefs) && any(f.types, [m.coachingType]) && any(f.days, m.dayPrefs)
       && any(f.options, m.options) && any(f.packs, [m.pack && m.pack.state !== "expired" ? m.pack.name : null]) && any(f.pay, [m.payStatus]) && any(f.status, [m.status]));
     const key: Record<Sort, (m: MemberRow) => string | number> = {
-      name: (m) => fold(m.lastName + m.firstName), cat: (m) => pos.get(m.categoryId) ?? 99, end: (m) => m.pack?.endDate ?? "9999", left: (m) => (m.pack ? m.pack.remaining ?? 9998 : 9999), last: (m) => m.lastPresence ?? "0000", balance: (m) => -(m.balance ?? 0),
+      name: (m) => fold(m.name), cat: (m) => pos.get(m.categoryId) ?? 99, end: (m) => m.pack?.endDate ?? "9999", left: (m) => (m.pack ? m.pack.remaining ?? 9998 : 9999), last: (m) => m.lastPresence ?? "0000", balance: (m) => -(m.balance ?? 0),
     };
     const k = key[sort];
-    return out.sort((a, b) => { const x = k(a), y = k(b); return (x < y ? -1 : x > y ? 1 : fold(a.lastName).localeCompare(fold(b.lastName))) * (desc ? -1 : 1); });
+    return out.sort((a, b) => { const x = k(a), y = k(b); return (x < y ? -1 : x > y ? 1 : fold(a.name).localeCompare(fold(b.name))) * (desc ? -1 : 1); });
   }, [rows, q, f, sort, desc, categories]);
 
   const Chips = ({ k, title, items }: { k: keyof Filters; title: string; items: { v: string | number; l: string; c?: string }[] }) => (
@@ -59,7 +59,7 @@ export function MembersScreen({ rows, initial }: { rows: MemberRow[]; initial: P
         <div className="relative min-w-52 flex-1"><Search className="pointer-events-none absolute inset-y-0 start-3 my-auto size-5 text-soft" /><input className="field !bg-surface ps-10" value={q} onChange={(e) => setQ(e.target.value)} placeholder={t("Nom, téléphone ou email")} aria-label={t("Rechercher")} /></div>
         <Button icon={SlidersHorizontal} onClick={() => setOpen(true)}>{count ? `Filtres (${count})` : "Filtres"}</Button>
         <select aria-label="Trier par" className="field !w-auto !bg-surface font-semibold" value={sort} onChange={(e) => { setSort(e.target.value as Sort); setDesc(false); }}>{(Object.keys(SORTS) as Sort[]).filter((s) => admin || s !== "balance").map((s) => <option key={s} value={s}>{t(SORTS[s])}</option>)}</select>
-        <div className="hidden rounded-md border border-line bg-surface p-0.5 md:flex">{([["table", Table2, "Tableau"], ["cards", LayoutGrid, "Cartes"]] as const).map(([v, I, l]) => <IconButton key={v} icon={I} label={l} aria-pressed={view === v} onClick={() => { setView(v); localStorage.setItem("vue-adherents", v); }} className={view === v ? "!bg-ink !text-bg" : ""} />)}</div>
+        <div className="hidden rounded-md border border-line bg-surface p-0.5 md:flex">{([["table", Table2, "Tableau"], ["cards", LayoutGrid, "Cartes"]] as const).map(([v, I, l]) => <IconButton key={v} icon={I} label={l} aria-pressed={view === v} onClick={() => { setView(v); try { localStorage.setItem("vue-adherents", v); } catch { /* préférence facultative */ } }} className={view === v ? "!bg-ink !text-bg" : ""} />)}</div>
       </div>
       <div className="noscroll -mx-4 mb-4 flex gap-2 overflow-x-auto px-4 md:mx-0 md:flex-wrap md:px-0">
         {categories.filter((c) => rows.some((m) => m.categoryId === c.id)).map((c) => { const on = f.cats.includes(c.id); return <button key={c.id} type="button" aria-pressed={on} onClick={() => toggle("cats", c.id)} className="flex min-h-10 shrink-0 items-center gap-2 rounded-md border border-line bg-surface px-3 text-sm font-semibold" style={on ? { background: c.color, borderColor: c.color, color: inkOn(c.color) } : undefined}><span className="h-4 w-1 rounded-full" style={{ background: on ? "currentColor" : c.color }} />{c.name}<span className="num font-normal opacity-75">{rows.filter((m) => m.categoryId === c.id).length}</span></button>; })}
