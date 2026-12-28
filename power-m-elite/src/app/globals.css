@@ -1,0 +1,50 @@
+@import "tailwindcss";
+@custom-variant dark (&:where([data-theme="dark"], [data-theme="dark"] *));
+
+:root {
+  --bg: #e9ebec; --surface: #ffffff; --raised: #f3f4f5; --line: #d5d9dc; --ink: #12161c; --soft: #505862; --stone: #8d8580;
+  --good: #0b7a3e; --warn: #9a5b00; --bad: #b91c1c; --info: #1d4ed8;
+  --income: #0b8457; --expense: #d1451b; --slat: rgb(18 22 28 / 0.045);
+  color-scheme: light;
+}
+[data-theme="dark"] {
+  --bg: #12161c; --surface: #1a1f27; --raised: #232a34; --line: #303844; --ink: #f1efed; --soft: #a9b0b9; --stone: #d9d2cd;
+  --good: #4cc38a; --warn: #f0b13c; --bad: #ff7b72; --info: #7eb0ff;
+  --income: #2f9e78; --expense: #e0662f; --slat: rgb(217 210 205 / 0.035);
+  color-scheme: dark;
+}
+@theme inline {
+  --color-bg: var(--bg); --color-surface: var(--surface); --color-raised: var(--raised); --color-line: var(--line); --color-ink: var(--ink); --color-soft: var(--soft); --color-stone: var(--stone);
+  --color-good: var(--good); --color-warn: var(--warn); --color-bad: var(--bad); --color-info: var(--info); --color-income: var(--income); --color-expense: var(--expense);
+  --color-gold: #e3c81a; --color-goldink: #171503;
+  --font-sans: "Archivo Variable", "Noto Sans Arabic", system-ui, sans-serif;
+}
+@layer base {
+  html { -webkit-text-size-adjust: 100%; scroll-padding-top: 5rem; }
+  body { background: var(--bg); color: var(--ink); font-family: var(--font-sans); font-size: 0.9375rem; line-height: 1.45; -webkit-tap-highlight-color: transparent; }
+  h1, h2, h3 { font-stretch: 116%; font-weight: 700; line-height: 1.15; letter-spacing: -0.01em; text-wrap: balance; }
+  h1 { font-size: 1.5rem; } h2 { font-size: 1.0625rem; } h3 { font-size: 0.9375rem; }
+  :focus-visible { outline: 2px solid var(--color-gold); outline-offset: 2px; }
+  button:not(:disabled), [role="button"], select, summary { cursor: pointer; }
+  input, select, textarea { font-size: 1rem; }
+  @media (min-width: 768px) { input, select, textarea { font-size: 0.9375rem; } h1 { font-size: 1.75rem; } }
+  dialog { color: inherit; }
+}
+/* Lames verticales : rappel du mur en tasseaux de la salle */
+@utility slats { background-image: repeating-linear-gradient(90deg, var(--slat) 0 2px, transparent 2px 26px); }
+@utility num { font-variant-numeric: tabular-nums; }
+@utility wide { font-stretch: 118%; }
+@utility panel { background: var(--surface); border: 1px solid var(--line); border-radius: 10px; }
+@utility field {
+  width: 100%; min-height: 2.75rem; padding: 0.5rem 0.75rem; background: var(--raised); border: 1px solid var(--line); border-radius: 6px; color: var(--ink);
+  &:focus { outline: 2px solid var(--color-gold); outline-offset: -1px; }
+  &::placeholder { color: var(--soft); opacity: 0.75; }
+}
+@utility noscroll { scrollbar-width: none; &::-webkit-scrollbar { display: none; } }
+
+dialog.sheet { margin: auto auto 0; width: 100%; max-width: 100%; max-height: 92dvh; border-radius: 16px 16px 0 0; background: var(--surface); border: 1px solid var(--line); padding: 0; overflow: hidden; }
+dialog.sheet[open] { display: flex; flex-direction: column; animation: rise 0.2s ease-out; }
+dialog.sheet::backdrop { background: rgb(5 7 10 / 0.6); }
+@media (min-width: 768px) { dialog.sheet { margin: auto; width: 40rem; max-width: 92vw; max-height: 88dvh; border-radius: 12px; } dialog.sheet.large { width: 52rem; } }
+@keyframes rise { from { transform: translateY(24px); opacity: 0; } }
+@media (prefers-reduced-motion: reduce) { *, ::before, ::after { animation-duration: 0.01ms !important; transition-duration: 0.01ms !important; } }
