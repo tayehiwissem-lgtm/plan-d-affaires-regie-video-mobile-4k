@@ -1,0 +1,7 @@
+{
+  "id": "/", "name": "Power M Elite", "short_name": "Power M Elite", "description": "Planning, adhérents, suivi et finances de la salle.", "lang": "fr", "start_url": "/", "scope": "/", "display": "standalone", "background_color": "#12161c", "theme_color": "#12161c",
+  "icons": [
+    { "src": "/icons/icon-192.png", "sizes": "192x192", "type": "image/png" }, { "src": "/icons/icon-512.png", "sizes": "512x512", "type": "image/png" }, { "src": "/icons/icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ],
+  "shortcuts": [{ "name": "Planning", "url": "/planning" }, { "name": "Adhérents", "url": "/adherents" }]
+}
